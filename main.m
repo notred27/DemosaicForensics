@@ -1,10 +1,13 @@
 
-classifier = CFA_FeatureGenerator(InterpolationAlgorithms.Linear);
-i = ImageLoader("C:\Users\user\Desktop\test_dataset", "testing")
-images = getImages(i, "real")
-"heldlo"
-% s1 = struct("path", "./path", "format", ".png", "label", "Real", "dataset", "testing", "predicted", []);
-% s2 = struct("path", "./path", "format", ".png", "label", "Real", "dataset", "testing", "predicted", []);
-% 
-% 
-% all = [s1 s2 s3]
+classifier = CFA_FeatureGenerator(InterpolationAlgorithms.Linear, Bayer.BGGR);
+i = ImageLoader("C:\Users\user\Desktop\test_dataset", "testing");
+i = loadData(i, "real", "fake");
+
+
+
+m = magic(8);
+m(:, :, 2) = magic(8);
+m(:, :, 3) = magic(8);
+m
+
+raw = imageToRaw(classifier, m)
