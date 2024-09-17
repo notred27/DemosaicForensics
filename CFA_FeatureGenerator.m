@@ -1,22 +1,27 @@
 classdef CFA_FeatureGenerator
-    %UNTITLED Summary of this class goes here
+    %CFA_FeatureGenerator Summary of this class goes here
     %   Detailed explanation goes here
     
-    properties
-        selectedAlgorithm
-        bayerArrangement
+    properties(Access=private)
+        selectedAlgorithm   % Selected demosaicing algorithm
+        bayerArrangement    % Selected Bayer configuration
     end
   
     
     methods
         function obj = CFA_FeatureGenerator(selectedAlgo, selectedBayer)
             %CFA_FeatureGenerator Construct an instance of this class
-            %   Detailed explanation goes here
+            %   Parameters:
+            %       selectedAlgorithm: Enum from InterpolationAlgorithms.m
+            %         that represents what is applied during reinterpolation.
+            %       bayerArrangement: Enum from Bayer.m that represents the
+            %         target Bayer arrangement for creating a "raw"
+            %         approximation of the image.
+
             obj.selectedAlgorithm = selectedAlgo;
             obj.bayerArrangement = selectedBayer;
         end
         
-
 
         function image = imageToRaw(obj, image)
             %imageToRaw Convert a n * m * 3 (RGB) image to am approximate
@@ -86,57 +91,49 @@ classdef CFA_FeatureGenerator
         end
 
 
+        function img = interpolateImage(obj, img)
+            %interpolateImage Convert an image to a "raw" image and back
+            %  using a standard demosaicing algorithm.
 
+            % Convert a full-color image into an approximate raw image
+            % (based on the selected Bayer array configuration).
+            img = imageToRaw(obj, img);
 
+            % Re-interpolate the raw image based on a popular demosaicing
+            % algorithm.
+            switch obj.selectedAlgorithm
+                case InterpolationAlgorithms.Bilinear
+                    img = InterpolationAlgorithms.bilinearInterpolation(img);
 
-        function  percentDiff = bilinear(img, src)
-            % bilinear3D: Return a double that represents the sum of RGB percent differences using bilinear interpolation
-            %   img: The "raw" approximation image of the image src
-            %   src: The original full color image to use in the percent difference
-            %           compairison
-            
-            [w, h, ~] = size(img);
-            new = zeros(w,h,3);
-            
-            % Define the green kernel (gf), and red and blue kernel (rbf) for this
-            % convolution
-            greenFilter = [[0,    0.25, 0]; 
-                           [0.25, 1.0,  0.25]; 
-                           [0,    0.25, 0];];
+                case InterpolationAlgorithms.Bicubic
+                    img = InterpolationAlgorithms.bicubicInterpolation(img);
 
-            redBlueFilter = [[0.25, 0.5, 0.25]; 
-                              [0.5,  1,   0.5];
-                              [0.25, 0.5, 0.25];];
-            
-            % Perform the convolution
-            for x = 2:w - 1
-                for y = 2:h - 1
-                    gsum = 0.0;
-                    rsum = 0.0;
-                    bsum = 0.0;
-            
-                    for u = 1:3
-                        for v = 1:3
-                            rsum = rsum + redBlueFilter(u,v) * double(img(x - u + 2, y - v + 2,1));
-                            gsum = gsum + greenFilter(u,v) * double(img(x - u + 2, y - v + 2,2));
-                            bsum = bsum + redBlueFilter(u,v) * double(img(x - u + 2, y - v + 2,3));
-            
-                        end
-                    end
-                    new(x,y,1) = rsum ;
-                    new(x,y,2) = gsum ;
-                    new(x,y,3) = bsum;
-                end
+                case InterpolationAlgorithms.SmoothHue
+                    img = InterpolationAlgorithms.smoothHueInterpolation(img, obj.bayerArrangement);
+
+                case InterpolationAlgorithms.Gradient
+                    img = InterpolationAlgorithms.gradientInterpolation(img, obj.bayerArrangement);
+    
+                otherwise
+                    error("Invalid algorithm selected. Please ensure an InterpolationAlgorithm is specified in your CFA_FeatureGenerator.");
             end
-            
-            % Calculate the percent difference between the reinterpolated image and the
-            % original image, and return the result
-            diff = uint8(src(2:w-1, 2:h-1, :)) - uint8(new(2:w-1, 2:h-1, :));
-            res = diff(:,:,1) + diff(:,:,2) + diff(:,:,2);
-            percentDiff = double(sum(res, "all")) / ((w-2) * (h-2));
-         end
+        end
 
+        
+        function pe = percentError(obj, img)
+            %percentError calculate the RGB percent difference between the
+            %   original image and a reinterpolated image. 
 
+            new = interpolateImage(obj, img);
+
+            % Find the absolute difference between the images.
+            diff = abs(img - new);
+
+            [w, h, ~] = size(img);
+            pe = [sum(diff(:,:,1), "all") / (w * h)
+            sum(diff(:,:,2), "all") / (w * h)
+            sum(diff(:,:,3), "all") / (w * h)];
+        end
 
     end
 end

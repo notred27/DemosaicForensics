@@ -3,7 +3,10 @@ classdef Bayer
     %   Detailed explanation goes here
     
     enumeration
-      BGGR, RGGB, GRBG, GBRG
+      BGGR,
+      RGGB,
+      GRBG,
+      GBRG
     end
 end
 
