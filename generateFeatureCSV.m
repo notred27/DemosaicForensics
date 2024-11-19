@@ -1,9 +1,9 @@
-pathToImages = "ARIA_Dataset\REAL\REAL\news\news_3k\news_3k";
-
+pathToImages = "ARIA_Dataset\StarryAI\StarryAI\T2I\news\news";
+% TODO: Add that other image difference metric?
 dataset_label = "news";
-label = "real";
-output_path = "Gradient_GRBG";
-algo = InterpolationAlgorithms.Gradient
+label = "StarryT2I";
+output_path = "Bilinear_GRBG";
+algo = InterpolationAlgorithms.Bilinear
 
 data = make_dataset(pathToImages, label, dataset_label);
 classifier = CFA_FeatureGenerator(algo, Bayer.GRBG);
