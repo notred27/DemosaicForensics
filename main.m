@@ -11,9 +11,9 @@ img = imread(i.data(2).path);
 % What should be done about partial boarder? (Crop image, avg error across
 % sections, etc.)
 
-% classifier1 = CFA_FeatureGenerator(InterpolationAlgorithms.Bilinear, Bayer.GRBG);
-% % ret1 = interpolateImage(classifier1, img);
-% ret = percentError(classifier1, img)
+classifier1 = CFA_FeatureGenerator(InterpolationAlgorithms.Bilinear, Bayer.GRBG);
+% ret1 = interpolateImage(classifier1, img);
+ret = percentError(classifier1, img)
 % 
 % classifier2 = CFA_FeatureGenerator(InterpolationAlgorithms.Bicubic, Bayer.GRBG);
 % % ret2 = interpolateImage(classifier2, img);
@@ -27,4 +27,4 @@ img = imread(i.data(2).path);
 % % ret4 = interpolateImage(classifier4, img);
 % ret = percentError(classifier4, img)
 
-imshow(ret3)
+% imshow(ret1)
