@@ -1,31 +1,20 @@
-pathToImages = "ARIA_Dataset\REAL\REAL\disaster\disaster_3k\disaster_3k";
+pathToImages = "ARIA_Dataset\REAL\REAL\news\news_3k\news_3k";
 
+dataset_label = "news";
+label = "real";
+output_path = "Gradient_GRBG";
+algo = InterpolationAlgorithms.Gradient
 
+data = make_dataset(pathToImages, label, dataset_label);
+classifier = CFA_FeatureGenerator(algo, Bayer.GRBG);
 
+progressbar('Generating Image Features...') % Init single bar
 
-
-
-data = make_dataset(pathToImages, "real", "disaster");
-
-classifier = CFA_FeatureGenerator(InterpolationAlgorithms.Bilinear, Bayer.GRBG);
-
-%    % Single bar
-%     m = 500;
-%     progressbar % Init single bar
-%     for i = 1:m
-%       pause(0.01) % Do something important
-%       progressbar(i/m) % Update progress bar
-%     end
-m = length(data);
-progressbar % Init single bar
+m = length(data)
 for i = 1:length(data)
     try
-
-
         img = imread(data(i).path + '/' + data(i).filename);
-        data(i).feature = percentError(classifier, img);
-
-        
+        data(i).feature = percentError(classifier, img); 
     catch exception
         exception
         data(i)
@@ -36,7 +25,7 @@ end
 
 
 
-writestruct(data,"Bilinear_GRBG")
+writestruct(data,dataset_label + "_" + label + "_" + output_path +".json")
 
 function dataset = make_dataset(pathToImages, label, dataset_name)
     files = dir(pathToImages);
@@ -57,6 +46,4 @@ function dataset = make_dataset(pathToImages, label, dataset_name)
 %     g = dataset_format ~= '.txt' % Find the p and H codes
 %     dataset = dataset(g); % Select only the p and H codes, delete the rest
     dataset = dataset(~strcmp({dataset.format}, '.txt'));
-    
-
 end

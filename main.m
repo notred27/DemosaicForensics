@@ -23,8 +23,8 @@ ret = percentError(classifier1, img)
 % % ret3 = interpolateImage(classifier3, img);
 % ret = percentError(classifier3, img)
 % 
-% classifier4 = CFA_FeatureGenerator(InterpolationAlgorithms.Gradient, Bayer.GBRG);
-% % ret4 = interpolateImage(classifier4, img);
-% ret = percentError(classifier4, img)
+classifier4 = CFA_FeatureGenerator(InterpolationAlgorithms.Gradient, Bayer.GBRG);
+% ret4 = interpolateImage(classifier4, img);
+ret = percentError(classifier4, img)
 
 % imshow(ret1)
