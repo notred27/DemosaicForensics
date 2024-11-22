@@ -1,31 +1,75 @@
-pathToImages = "ARIA_Dataset\StarryAI\StarryAI\T2I\news\news";
+pathToImages = "ARIA_Dataset\Midjourney\Midjourney\T2I\news\news";
 % TODO: Add that other image difference metric?
 dataset_label = "news";
-label = "StarryT2I";
-output_path = "Bilinear_GRBG";
-algo = InterpolationAlgorithms.Bilinear
+label = "MidjourneyT2I";
+output_path = "GRBG";
+
 
 data = make_dataset(pathToImages, label, dataset_label);
-classifier = CFA_FeatureGenerator(algo, Bayer.GRBG);
 
-progressbar('Generating Image Features...') % Init single bar
 
-m = length(data)
-for i = 1:length(data)
-    try
-        img = imread(data(i).path + '/' + data(i).filename);
-        data(i).feature = percentError(classifier, img); 
-    catch exception
-        exception
-        data(i)
+classifier1 = CFA_FeatureGenerator(InterpolationAlgorithms.Bilinear, Bayer.GRBG);
+classifier2 = CFA_FeatureGenerator(InterpolationAlgorithms.Bicubic, Bayer.GRBG);
+classifier3 = CFA_FeatureGenerator(InterpolationAlgorithms.SmoothHue, Bayer.GRBG);
+classifier4 = CFA_FeatureGenerator(InterpolationAlgorithms.Gradient, Bayer.GRBG);
+
+
+
+% algos = enumeration('InterpolationAlgorithms')
+
+% for a = 1:numel(algos)
+
+    text = "Processing " + label + "_" + dataset_label
+    progressbar(char(text)) % Init single bar
+    
+    m = length(data);
+    for i = 1:length(data)
+        try
+            img = imread(data(i).path + '/' + data(i).filename);
+
+            % Generate features
+            data(i).Bilinear = percentError(classifier1, img); 
+            data(i).Bicubic = percentError(classifier2, img); 
+            data(i).SmoothHue = percentError(classifier3, img); 
+            data(i).Gradient = percentError(classifier4, img); 
+        catch exception
+            exception
+            data(i)
+        end
+
+
+        progressbar(i/m)
     end
+    
+    % Define output path for saving json
+    mkdir("results/" + label)
+    path = "results/" + label + "/" + dataset_label + "_" + label + "_4f_" + output_path +".json"
+    writestruct(data, path)
 
-    progressbar(i/m)
-end
+
+% end
 
 
 
-writestruct(data,dataset_label + "_" + label + "_" + output_path +".json")
+% function algo2str = algo2str(algoEnum)
+% 
+%     switch algoEnum
+%         case InterpolationAlgorithms.Bilinear
+%             algo2str = "Bilinear";
+% 
+%         case InterpolationAlgorithms.Bicubic
+%             algo2str = "Bicubic";
+% 
+%         case InterpolationAlgorithms.SmoothHue
+%             algo2str = "SmoothHue";
+% 
+%         case InterpolationAlgorithms.Gradient
+%             algo2str = "Gradient";
+% 
+%         otherwise
+%             error("Invalid algorithm selected.");
+%     end
+% end
 
 function dataset = make_dataset(pathToImages, label, dataset_name)
     files = dir(pathToImages);
@@ -38,7 +82,10 @@ function dataset = make_dataset(pathToImages, label, dataset_name)
             "format", ext, ...
             "label", label, ...
             "dataset_name", dataset_name, ...
-            "feature", []);
+            "Bilinear", [], ...
+            "Bicubic", [], ...
+            "SmoothHue", [], ...
+            "Gradient", []);
         dataset(i) = s;
     end
 

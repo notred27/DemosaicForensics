@@ -24,7 +24,7 @@ def json_to_csv(json_filepath, csv_filepath):
                 csv_writer.writerow(item.values())
 
 # Example usage
-json_filepath = 'Bilinear_GRBG.json'
+json_filepath = 'results\\MidjourneyT2I\\news_MidjourneyT2I_4f_GRBG.json'
 out = json_filepath.split(".")[0] + ".csv"
 json_to_csv(json_filepath, out)
 
