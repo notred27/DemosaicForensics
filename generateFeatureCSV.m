@@ -1,4 +1,4 @@
-pathToImages = "ARIA_Dataset\Midjourney\Midjourney\T2I\news\news";
+pathToImages = "ARIA_Dataset\Midjourney\T2I\news";
 % TODO: Add that other image difference metric?
 dataset_label = "news";
 label = "MidjourneyT2I";
@@ -19,7 +19,7 @@ classifier4 = CFA_FeatureGenerator(InterpolationAlgorithms.Gradient, Bayer.GRBG)
 
 % for a = 1:numel(algos)
 
-    text = "Processing " + label + "_" + dataset_label
+    text = "Processing " + label + "_" + dataset_label;
     progressbar(char(text)) % Init single bar
     
     m = length(data);
@@ -33,8 +33,8 @@ classifier4 = CFA_FeatureGenerator(InterpolationAlgorithms.Gradient, Bayer.GRBG)
             data(i).SmoothHue = percentError(classifier3, img); 
             data(i).Gradient = percentError(classifier4, img); 
         catch exception
-            exception
-            data(i)
+            exception;
+            data(i);
         end
 
 
@@ -43,7 +43,9 @@ classifier4 = CFA_FeatureGenerator(InterpolationAlgorithms.Gradient, Bayer.GRBG)
     
     % Define output path for saving json
     mkdir("results/" + label)
-    path = "results/" + label + "/" + dataset_label + "_" + label + "_4f_" + output_path +".json"
+    path = "results/" + label + "/" + dataset_label + "_" + label + "_4f_" + output_path +".json";
+
+    disp('Saving output to \'' + path + '\'')
     writestruct(data, path)
 
 
