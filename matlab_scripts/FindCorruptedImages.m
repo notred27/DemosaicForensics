@@ -1,7 +1,7 @@
 
 % Set the path to the target directory, and the output name for this file
-pathToImages = "ARIA_Dataset\REAL\disaster";
-dataset_label = "REAL_disaster_fixed";
+pathToImages = "ARIA_Dataset\DreamStudio\IT2I\news";
+dataset_label = "DreamStudio_IT2I_news";
 
 % Get all of the files in the specified directory
 files = dir(pathToImages);
