@@ -1,3 +1,6 @@
+% This file is now outdated, will be removed in a future git push
+
+
 pathToImages = "ARIA_Dataset\Midjourney\T2I\news";
 % TODO: Add that other image difference metric?
 dataset_label = "news";

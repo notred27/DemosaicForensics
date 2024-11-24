@@ -29,7 +29,8 @@ for i = length(files)-2:-1:1
         progressbar((m-i + 1)/m)
 end
 
-
+% Output a CSV file containting the corrupted image names and their actual
+% extension
 mkdir("corrupted/");
 path = 'corrupted/corrupted_' + dataset_label +'.csv';
 disp('Corrupted files CSV saved as: ' + path)
