@@ -1,14 +1,14 @@
     % Get path to the specified file directory
 
-    dataset = "Midjourney\IT2I"
+    dataset = "REAL"
 
 
-    
-    subsets = ["disaster", "ins", "news"]
+
+    subsets = ["disaster", "ins", "news"];
 
     pathToImages = fullfile("ARIA_Dataset\", dataset);
 
-    all = []
+    all = [];
 for j=1:3
     pathToSubset = fullfile(pathToImages, subsets(j));
     files = dir(pathToSubset);
@@ -23,3 +23,17 @@ for j=1:3
     end
 
 end
+
+
+randomIndices = randperm(length(all));
+
+% Select 500 random samples
+selectedSamples = all(randomIndices(1:664),:);
+
+% Store the remaining samples
+remainingSamples = all(randomIndices(664:end),:);
+
+
+writematrix(selectedSamples, "fake_train.csv")
+writematrix(remainingSamples, "fake_test.csv")
+
