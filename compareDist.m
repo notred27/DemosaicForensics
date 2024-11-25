@@ -1,10 +1,10 @@
 % Compare the distribution of the RGB features from two CSV files
 
-file1 = 'results\StarryAI\IT2I_all_4f_GRBG.csv';
+file1 = 'results\REAL\real_all_4f_GRBG.csv';
 label1 = "StarryAI IT2I";
 
 
-file2 = 'results\StarryAI\T2I_all_4f_GRBG.csv';
+file2 = 'results\fake_all_4f_GRBG.csv';
 label2 = "StarryAI T2I";
 
 % NAmes of the algorithms used to generate the features
