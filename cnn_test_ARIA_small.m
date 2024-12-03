@@ -38,7 +38,7 @@ layers = [
 
 
 % Load the CSV file
-csvData = readtable('ARIA_small_train.csv','Delimiter',',', 'VariableNamingRule', 'preserve'); % Replace with your CSV filename
+csvData = readtable('ARIA_large_train.csv','Delimiter',',', 'VariableNamingRule', 'preserve'); % Replace with your CSV filename
 
 % Combine 'path' and 'filename' columns to create full file paths
 imagePaths = fullfile(csvData.Var1,  csvData.Var2);
