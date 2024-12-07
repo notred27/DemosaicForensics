@@ -1,45 +1,54 @@
 
 dataset_labels = ["news","ins","disaster"];
-
-label = "Midjourney";
+sublabels = ["IT2I", "T2I"];
+labels = ["StarryAI", "DALLE","Midjourney", "DreamStudio"];
 sublabel ="IT2I";
 output_path = "AdaptiveG";
 
-for subset = 1:3
-dataset_label = dataset_labels(subset);
+for dir = 1:4
 
-
-pathToImages = "ARIA_Dataset\Midjourney\" + sublabel + "\" + dataset_label;
-
-
-data = make_dataset(pathToImages, label, dataset_label);
-
-
-text = "Processing " + label + "_" + dataset_label;
-progressbar(char(text)) % Init single bar
-
-m = length(data);
-for i = 1:length(data)
-    try
-        img = imread(data(i).path + '/' + data(i).filename);
-
-        % Generate features
-        data(i).AdaptiveGradient = calc_error(img);
-    catch exception
-        exception;
-        data(i);
-    end
-
-
-    progressbar(i/m)
-end
-
-% Define output path for saving json
-mkdir("results/AdaptiveG/")
-path = "results/AdaptiveG/" + label + sublabel + "_" + dataset_label + "_" + output_path +".json";
-writestruct(data, path)
+    label = labels(dir);
     
+    for s = 1:2
+    sublabel = sublabels(s);
+        for subset = 1:3
+        dataset_label = dataset_labels(subset);
+        
+        
+        pathToImages = "ARIA_Dataset\" + label + "\" + sublabel + "\" + dataset_label;
+        
+        
+        data = make_dataset(pathToImages, label, dataset_label);
+        
+        
+        text = "Processing " + label + "_" + dataset_label;
+        progressbar(char(text)) % Init single bar
+        
+        m = length(data);
+        for i = 1:length(data)
+            try
+                img = imread(data(i).path + '/' + data(i).filename);
+        
+                % Generate features
+                data(i).AdaptiveGradient = calc_error(img);
+            catch exception
+                exception;
+                data(i);
+            end
+        
+        
+            progressbar(i/m)
+        end
+        
+        % Define output path for saving json
+        mkdir("results/AdaptiveG/")
+        path = "results/AdaptiveG/" + label + sublabel + "_" + dataset_label + "_" + output_path +".json";
+        writestruct(data, path)
+            
+        end
+    end
 end
+
 
 
 
