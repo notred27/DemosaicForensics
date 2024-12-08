@@ -89,7 +89,9 @@ with tqdm(total=len(list(csv.reader(open("blip_desc_ARIA_SMALL.csv", 'r')))), de
 
         for row in dataset:
             alt = generate_adversarial_prompt(row[2])
-            print(alt)
+            # print(alt)
+            row.append(alt)
+            data.append(row)
             pbar.update(1)
 
 
