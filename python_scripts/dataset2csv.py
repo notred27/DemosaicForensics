@@ -30,8 +30,8 @@ def json_to_csv(json_dir, csv_filepath):
 
 
 
-json_dir = "results\\StarryAI\\T2I"
-out_path = "results\\StarryAI\\T2I_all_4f_GRBG.csv"
+json_dir = "results\\AdaptiveG"
+out_path = "results\\all_fake_4f_adaptiveG.csv"
 print(out_path)
 
 

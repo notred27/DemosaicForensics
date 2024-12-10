@@ -161,6 +161,14 @@ plt.figure(figsize=(8, 6))
 fpr, tpr, thresholds = roc_curve(y_true_np, y_scores_np)
 roc_auc = auc(fpr, tpr)  # Compute the Area Under the Curve (AUC)
 
+print("ROC:", roc_auc)
+
+import numpy as np
+
+from sklearn.metrics import f1_score
+f1 = f1_score(y_true_np, np.round(y_scores_np))
+print("F1:", f1)
+
 plt.plot(fpr, tpr, color='b', lw=2, label=f'MPL Trained on F2 (AUC = {roc_auc:.2f})')
 plt.plot([0, 1], [0, 1], color='gray', linestyle='--', lw=1, label='Random Guess')
 plt.xlim([0.0, 1.0])
