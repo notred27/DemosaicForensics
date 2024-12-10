@@ -10,7 +10,8 @@ import torch
 import os
 
 # Load the data using pandas
-data = pd.read_csv('full_feature_bilinear.csv', nrows=20000)
+data = pd.read_csv('results\\all_adaptiveG_cleaned.csv', nrows=20000)
+
 
 # Separate features (X) and labels (y)
 X = data[['R_Channel', 'G_Channel', 'B_Channel']].values  # Extract input features

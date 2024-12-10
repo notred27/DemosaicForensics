@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 
 # Load the data using pandas
-data = pd.read_csv('full_feature_bilinear.csv', nrows=20000)
+data = pd.read_csv('results\\all_adaptiveG_cleaned.csv')
 
 # Separate features (X) and labels (y)
 X = data[['R_Channel', 'G_Channel', 'B_Channel']].values  # Extract input features
