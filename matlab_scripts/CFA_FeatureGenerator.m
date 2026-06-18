@@ -1,106 +1,119 @@
 classdef CFA_FeatureGenerator
-    %CFA_FeatureGenerator Summary of this class goes here
-    %   Detailed explanation goes here
-    
-    properties(Access=private)
-        selectedAlgorithm   % Selected demosaicing algorithm
-        bayerArrangement    % Selected Bayer configuration
+    % CFA_FeatureGenerator Generates CFA interpolation-based features for
+    % distinguishing AI-generated images from genuine photographs.
+    %
+    % The core idea: genuine camera images are produced by interpolating raw
+    % Bayer array data, leaving behind low-level pixel correlation artifacts.
+    % AI-generated images (GANs, LDMs) are never raw-interpolated, so they
+    % lack these artifacts. This class exploits that difference by
+    % re-interpolating an input image and measuring the percent error between
+    % the original and re-interpolated versions.
+    %
+    % Two features are produced (as described in the paper):
+    %   F1 - scalar sum of per-channel percent errors
+    %   F2 - 3x1 vector of per-channel (R, G, B) percent errors
+    %
+    % Usage:
+    %   classifier = CFA_FeatureGenerator(InterpolationAlgorithms.Bicubic, Bayer.GRBG);
+    %   img = imread('image.jpg');
+    %   pe = percentError(classifier, img);  % Returns 3x1 F2 feature vector
+    %   f1 = sum(pe);                        % Scalar F1 feature
+
+    properties (Access = private)
+        % InterpolationAlgorithms enum — algorithm used during re-interpolation
+        selectedAlgorithm
+
+        % Bayer enum — CFA pattern used to approximate the raw image
+        bayerArrangement
     end
-  
-    
+
     methods
+
         function obj = CFA_FeatureGenerator(selectedAlgo, selectedBayer)
-            %CFA_FeatureGenerator Construct an instance of this class
-            %   Parameters:
-            %       selectedAlgorithm: Enum from InterpolationAlgorithms.m
-            %         that represents what is applied during reinterpolation.
-            %       bayerArrangement: Enum from Bayer.m that represents the
-            %         target Bayer arrangement for creating a "raw"
-            %         approximation of the image.
+            % CFA_FeatureGenerator Constructor.
+            %
+            % Input:
+            %   selectedAlgo  - InterpolationAlgorithms enum value
+            %                   (Bilinear, Bicubic, SmoothHue, or Gradient)
+            %   selectedBayer - Bayer enum value
+            %                   (GRBG, GBRG, BGGR, or RGGB)
 
             obj.selectedAlgorithm = selectedAlgo;
-            obj.bayerArrangement = selectedBayer;
+            obj.bayerArrangement  = selectedBayer;
         end
-        
+
 
         function image = imageToRaw(obj, image)
-            %imageToRaw Convert a n * m * 3 (RGB) image to am approximate
-            %  raw image based on a Bayer array configuration.
-            %  Returns a n * m * 3 matrix.
+            % imageToRaw Approximates a raw Bayer image from a full-color
+            % RGB image by zeroing out pixels not captured by each channel's
+            % color filter, according to the selected Bayer arrangement.
+            %
+            % Each color filter in a Bayer array only captures one channel
+            % per pixel. This method simulates that by masking out the
+            % non-captured channels at each pixel position.
+            %
+            % Input:
+            %   image - n x m x 3 uint8 full-color RGB image
+            % Output:
+            %   image - n x m x 3 uint8 raw (single-channel-per-pixel) image
 
             switch obj.bayerArrangement
+
                 case Bayer.GRBG
-                    % Red Filter
-                    image(2:2:end, :, 1)=0;
-                    image(:, 1:2:end, 1)=0;
-
-                    % Green Filter
-                    image(2:2:end, 1:2:end, 2)=0;
-                    image(1:2:end, 2:2:end, 2)=0;
-
-                    % Blue Filter
-                    image(1:2:end, :, 3)=0;
-                    image(:, 2:2:end, 3)=0;
-
+                    image(2:2:end, :,       1) = 0;  % Red: keep odd rows, odd cols
+                    image(:,       1:2:end, 1) = 0;
+                    image(2:2:end, 1:2:end, 2) = 0;  % Green: keep checkerboard
+                    image(1:2:end, 2:2:end, 2) = 0;
+                    image(1:2:end, :,       3) = 0;  % Blue: keep even rows, even cols
+                    image(:,       2:2:end, 3) = 0;
 
                 case Bayer.GBRG
-                    % Red Filter
-                    image(1:2:end, :, 1)=0;
-                    image(:, 2:2:end, 1)=0;
-
-                    % Green Filter
-                    image(2:2:end, 1:2:end, 2)=0;
-                    image(1:2:end, 2:2:end, 2)=0;
-
-                    % Blue Filter
-                    image(2:2:end, :, 3)=0;
-                    image(:, 1:2:end, 3)=0;
-
+                    image(1:2:end, :,       1) = 0;  % Red
+                    image(:,       2:2:end, 1) = 0;
+                    image(2:2:end, 1:2:end, 2) = 0;  % Green
+                    image(1:2:end, 2:2:end, 2) = 0;
+                    image(2:2:end, :,       3) = 0;  % Blue
+                    image(:,       1:2:end, 3) = 0;
 
                 case Bayer.BGGR
-                    % Red Filter
-                    image(1:2:end, :, 1)=0;
-                    image(:, 1:2:end, 1)=0;
-
-                    % Green Filter
-                    image(1:2:end, 1:2:end, 2)=0;
-                    image(2:2:end, 2:2:end, 2)=0;
-
-                    % Blue Filter
-                    image(2:2:end, :, 3)=0;
-                    image(:, 2:2:end, 3)=0;
-
+                    image(1:2:end, :,       1) = 0;  % Red
+                    image(:,       1:2:end, 1) = 0;
+                    image(1:2:end, 1:2:end, 2) = 0;  % Green
+                    image(2:2:end, 2:2:end, 2) = 0;
+                    image(2:2:end, :,       3) = 0;  % Blue
+                    image(:,       2:2:end, 3) = 0;
 
                 case Bayer.RGGB
-                    % Red Filter
-                    image(2:2:end, :, 1)=0;
-                    image(:, 2:2:end, 1)=0;
-
-                    % Green Filter
-                    image(1:2:end, 1:2:end, 2)=0;
-                    image(2:2:end, 2:2:end, 2)=0;
-
-                    % Blue Filter
-                    image(1:2:end, :, 3)=0;
-                    image(:, 1:2:end, 3)=0;
+                    image(2:2:end, :,       1) = 0;  % Red
+                    image(:,       2:2:end, 1) = 0;
+                    image(1:2:end, 1:2:end, 2) = 0;  % Green
+                    image(2:2:end, 2:2:end, 2) = 0;
+                    image(1:2:end, :,       3) = 0;  % Blue
+                    image(:,       1:2:end, 3) = 0;
 
                 otherwise
-                    error("Invalid Bayer array configuration. Please ensure an arrangement (from Bayer.m) is specified in your CFA_FeatureGenerator.");
-
+                    error("Invalid Bayer arrangement. Use a Bayer enum value: GRBG, GBRG, BGGR, or RGGB.");
             end
         end
 
 
         function img = interpolateImage(obj, img)
-            %interpolateImage Convert an image to a "raw" image and back
-            %  using a standard demosaicing algorithm.
+            % interpolateImage Converts a full-color image to an approximate
+            % raw image and re-interpolates it using the selected algorithm.
+            %
+            % This is the core re-interpolation step: the output should match
+            % the input closely for genuine images (low percent error) and
+            % differ significantly for AI-generated images (high percent error).
+            %
+            % Input:
+            %   img - n x m x 3 uint8 full-color RGB image
+            % Output:
+            %   img - n x m x 3 uint8 re-interpolated image
 
-            % Convert a full-color image into an approximate raw image
-            % (based on the selected Bayer array configuration).
+            % Step 1: approximate the raw Bayer image
             img = imageToRaw(obj, img);
 
-            % Re-interpolate the raw image based on a popular demosaicing
-            % algorithm.
+            % Step 2: re-interpolate using the selected algorithm
             switch obj.selectedAlgorithm
                 case InterpolationAlgorithms.Bilinear
                     img = InterpolationAlgorithms.bilinearInterpolation(img);
@@ -113,28 +126,37 @@ classdef CFA_FeatureGenerator
 
                 case InterpolationAlgorithms.Gradient
                     img = InterpolationAlgorithms.gradientInterpolation(img, obj.bayerArrangement);
-    
+
                 otherwise
-                    error("Invalid algorithm selected. Please ensure an InterpolationAlgorithm is specified in your CFA_FeatureGenerator.");
+                    error("Invalid algorithm. Use an InterpolationAlgorithms enum value: Bilinear, Bicubic, SmoothHue, or Gradient.");
             end
         end
 
-        
+
         function pe = percentError(obj, img)
-            %percentError calculate the RGB percent difference between the
-            %   original image and a reinterpolated image. 
+            % percentError Computes the per-channel percent error between
+            % the original image and its re-interpolated version (equation 11).
+            %
+            % This produces the F2 feature: a 3x1 vector [Re, Ge, Be]
+            % representing the mean absolute difference per channel, normalized
+            % by image dimensions. Summing the result gives the scalar F1.
+            %
+            % Input:
+            %   img - n x m x 3 uint8 full-color RGB image
+            % Output:
+            %   pe  - 3x1 double vector of per-channel percent errors [R; G; B]
+            %         (F2 feature from the paper)
 
-            new = interpolateImage(obj, img);
+            reinterpolated = interpolateImage(obj, img);
 
-            % Find the absolute difference between the images.
-            diff = abs(img - new);
-
+            % Mean absolute difference per channel (equation 11)
+            diff = abs(double(img) - double(reinterpolated));
             [w, h, ~] = size(img);
-            pe = [sum(diff(:,:,1), "all") / (w * h)
-            sum(diff(:,:,2), "all") / (w * h)
-            sum(diff(:,:,3), "all") / (w * h)];
+
+            pe = [sum(diff(:,:,1), "all") / (w * h);
+                  sum(diff(:,:,2), "all") / (w * h);
+                  sum(diff(:,:,3), "all") / (w * h)];
         end
 
     end
 end
-
