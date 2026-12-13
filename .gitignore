@@ -1,3 +1,23 @@
-*SReC
+# Dataset (download separately, see README)
+ARIA_Dataset/
+ARIA_small_train/
 
-*ARIA_small_train/
+# Generated features, splits and results
+*.mat
+*.fig
+*.pth
+*.csv
+results/**/*.json
+cnn_results/
+corrupted/
+models/
+
+# MATLAB autosave and Python cache
+*.asv
+__pycache__/
+*.pyc
+
+# Other
+*SReC
+.DS_Store
+Thumbs.db
